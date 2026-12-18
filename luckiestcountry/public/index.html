@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rock Paper Scissors Country: which country wins the most?</title>
+<meta name="description" content="Play rock paper scissors against a stranger from another country. Every round you win counts for your country in the world ranking.">
+<link rel="canonical" href="%%ORIGIN%%/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rock Paper Scissors Country">
+<meta property="og:description" content="Play a stranger from another country. Which country is the luckiest?">
+<meta property="og:image" content="%%ORIGIN%%/og.png">
+<meta property="og:url" content="%%ORIGIN%%/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="%%ORIGIN%%/og.png">
+<meta name="theme-color" content="#14213d">
+<style>
+:root{--bg:#14213d;--card:#1d2f55;--card2:#25396a;--ink:#f4f1e8;--mute:#9db0d6;--gold:#fca311;--win:#3ddc97;--lose:#ff6b6b;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.brand{font-weight:800;letter-spacing:-.02em;font-size:18px;cursor:pointer}
+.brand span{color:var(--gold)}
+.online{font-size:13px;color:var(--mute)}
+.online i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--win);margin-right:6px}
+h1{font-size:34px;line-height:1.05;margin:18px 0 8px;letter-spacing:-.03em}
+p.lead{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:14px 0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.btn{background:var(--gold);color:#14213d;font-weight:800;font-size:19px;padding:16px 20px;border-radius:14px;width:100%}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:var(--card2);color:var(--ink);font-weight:600;font-size:16px;padding:12px 16px}
+.row{display:flex;gap:10px}
+select{width:100%;padding:12px;border-radius:12px;border:2px solid var(--card2);background:var(--card);color:var(--ink);font:inherit;margin-bottom:12px}
+.yc{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:600}
+.flag{font-size:26px}
+.code{font-size:11px;color:var(--mute);border:1px solid var(--card2);border-radius:5px;padding:0 4px;margin-left:6px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;padding:9px;border-radius:10px;background:var(--card2);color:var(--mute);font-weight:600}
+.tab.on{background:var(--gold);color:#14213d}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 4px;border-top:1px solid var(--card2);font-size:15px}
+td.n{color:var(--mute);width:28px}
+td.r{text-align:right;font-variant-numeric:tabular-nums}
+td.m{color:var(--mute);font-size:13px;text-align:right}
+tr.me td{background:rgba(252,163,17,.14)}
+.sub{color:var(--mute);font-size:13px;margin:12px 0 4px}
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rec div{background:var(--card);border-radius:12px;padding:12px 8px;text-align:center}
+.rec b{display:block;font-size:22px}.rec small{color:var(--mute);font-size:12px}
+.rec .f{font-size:20px}
+.empty{color:var(--mute);text-align:center;padding:18px 0}
+[hidden]{display:none!important}
+/* game */
+.vs{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.side{text-align:center;flex:1}.side .flag{font-size:44px;display:block}
+.side small{color:var(--mute)}
+.pips{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.pip{width:14px;height:14px;border-radius:50%;background:var(--card2)}
+.pip.on{background:var(--gold)}
+.stage{display:flex;justify-content:space-around;align-items:center;height:150px;font-size:76px}
+.stage .h{transition:transform .25s}
+.stage .h.shake{animation:shake .5s 2}
+@keyframes shake{50%{transform:translateY(-14px) rotate(-8deg)}}
+.stage .h.win{transform:scale(1.2)}
+.status{text-align:center;font-size:20px;font-weight:700;min-height:30px}
+.status.win{color:var(--win)}.status.lose{color:var(--lose)}
+.bar{height:6px;background:var(--card2);border-radius:3px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:100%}
+.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mv{background:var(--card);border-radius:16px;padding:14px 0 10px;font-size:50px;border:3px solid transparent}
+.mv small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.mv.sel{border-color:var(--gold)}
+.mv:disabled{opacity:.55}
+.notice{background:var(--card2);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute);text-align:center;margin:6px 0}
+.over{text-align:center}
+.over h2{font-size:34px;margin:6px 0}
+.over .big{font-size:60px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#14213d;padding:10px 16px;border-radius:10px;font-weight:600}
+footer{color:var(--mute);font-size:12px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand" id="brand">Rock Paper Scissors <span>Country</span></div>
+  <div class="online"><i></i><span id="online">-</span> online</div>
+</header>
+
+<!-- HOME -->
+<section id="home">
+  <h1>Which country wins the most?</h1>
+  <p class="lead">Play a stranger from another country. Best of 5. Every round you win counts for your country.</p>
+  <div class="card">
+    <div id="fixedC" class="yc" hidden><span class="flag" id="fixedFlag"></span><span id="fixedName"></span></div>
+    <select id="pick" hidden></select>
+    <button class="btn" id="play">Play a stranger</button>
+    <div class="notice" id="mine" hidden></div>
+  </div>
+  <div class="rec" id="records"></div>
+  <div class="card">
+    <div class="tabs"><button class="tab on" data-b="today">Today</button><button class="tab" data-b="all">All time</button></div>
+    <div id="board"></div>
+  </div>
+</section>
+
+<!-- QUEUE -->
+<section id="queue" hidden>
+  <div class="card over"><div class="big">🌍</div><h2>Finding a stranger&hellip;</h2>
+    <p class="lead" id="qtext">Looking for someone from another country.</p>
+    <button class="btn ghost" id="cancel">Cancel</button></div>
+</section>
+
+<!-- GAME -->
+<section id="game" hidden>
+  <div class="vs">
+    <div class="side"><span class="flag" id="yf"></span><small>You</small><div class="pips" id="yp"></div></div>
+    <div style="color:var(--mute);font-weight:800">VS</div>
+    <div class="side"><span class="flag" id="of"></span><small id="on"></small><div class="pips" id="op"></div></div>
+  </div>
+  <div class="notice" id="gnote" hidden></div>
+  <div class="stage"><span class="h" id="yh">✊</span><span class="h" id="oh">✊</span></div>
+  <div class="status" id="status"></div>
+  <div class="bar"><i id="timer"></i></div>
+  <div class="moves" id="moves">
+    <button class="mv" data-m="R">✊<small>Rock</small></button>
+    <button class="mv" data-m="P">✋<small>Paper</small></button>
+    <button class="mv" data-m="S">✌️<small>Scissors</small></button>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="result" hidden>
+  <div class="card over">
+    <div class="big" id="rbig"></div><h2 id="rtitle"></h2>
+    <p class="lead" id="rtext"></p>
+    <div style="display:grid;gap:10px">
+      <button class="btn" id="again">Play another stranger</button>
+      <button class="btn ghost" id="share">Share</button>
+      <button class="btn ghost" id="home2">Back to rankings</button>
+    </div>
+  </div>
+</section>
+
+<footer>No accounts, no tracking. Only anonymous win and loss counts per country are stored. Country is detected from your connection.</footer>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const EMO = { R: '✊', P: '✋', S: '✌️' };
+let COUNTRIES = {}, me = { country: null, canPick: true }, ws = null, view = 'home', boardTab = 'today', stats = null;
+let target = 3, selected = null, timerRaf = 0, lastMatch = null, reconnect = 1000, wantPlay = false;
+const local = JSON.parse(localStorage.getItem('rpsc') || '{"w":0,"l":0,"best":0,"cur":0}');
+const saveLocal = () => localStorage.setItem('rpsc', JSON.stringify(local));
+
+const flag = (c) => c && c.length === 2 ? String.fromCodePoint(...[...c].map((x) => 127397 + x.charCodeAt())) : '🏳️';
+const name = (c) => COUNTRIES[c] || c;
+const pct = (x) => (x * 100).toFixed(1) + '%';
+function show(v) {
+  view = v;
+  for (const id of ['home', 'queue', 'game', 'result']) $(id).hidden = id !== v;
+  window.scrollTo(0, 0);
+}
+function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (e.hidden = true), 2200); }
+
+// ----- connection -----
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onopen = () => { reconnect = 1000; send({ t: 'hello', country: me.country }); if (wantPlay) { wantPlay = false; send({ t: 'play' }); } };
+  ws.onmessage = (e) => onMsg(JSON.parse(e.data));
+  ws.onclose = () => {
+    if (view === 'game' || view === 'queue') { wantPlay = false; show('home'); toast('Connection lost'); }
+    setTimeout(connect, reconnect); reconnect = Math.min(reconnect * 2, 10000);
+  };
+}
+const send = (o) => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
+
+function onMsg(m) {
+  if (m.t === 'welcome') { if (m.country) me.country = m.country; $('online').textContent = m.online; renderCountry(); }
+  else if (m.t === 'online') { $('online').textContent = m.n; if (view === 'queue') $('qtext').textContent = m.searching > 1 ? `${m.searching} players searching…` : 'Looking for someone from another country.'; }
+  else if (m.t === 'queued') show('queue');
+  else if (m.t === 'idle') show('home');
+  else if (m.t === 'error') toast(m.msg);
+  else if (m.t === 'match') startGame(m);
+  else if (m.t === 'round_start') startRound(m);
+  else if (m.t === 'round_result') showRound(m);
+  else if (m.t === 'match_end') endGame(m);
+}
+
+// ----- game -----
+function pips(el, n) { el.innerHTML = ''; for (let i = 0; i < target; i++) { const d = document.createElement('i'); d.className = 'pip' + (i < n ? ' on' : ''); el.appendChild(d); } }
+function startGame(m) {
+  target = m.target; lastMatch = { opp: m.opp, ranked: m.ranked, ghost: m.ghost };
+  $('yf').textContent = flag(me.country); $('of').textContent = m.opp.ghost ? '🤖' : flag(m.opp.country);
+  $('on').textContent = m.opp.ghost ? 'Practice bot' : name(m.opp.country);
+  pips($('yp'), 0); pips($('op'), 0);
+  const note = $('gnote');
+  note.hidden = m.ranked && !m.ghost;
+  note.textContent = m.ghost ? 'No one was online, so this is a practice match against a bot. It does not count for rankings.' : 'This match is unranked (hourly limit reached).';
+  $('yh').textContent = '✊'; $('oh').textContent = '✊'; $('status').textContent = 'Get ready…'; $('status').className = 'status';
+  setMoves(false); show('game');
+}
+function setMoves(on) { document.querySelectorAll('.mv').forEach((b) => { b.disabled = !on; b.classList.remove('sel'); }); }
+function startRound(m) {
+  selected = null; setMoves(true);
+  $('yh').textContent = '✊'; $('oh').textContent = '✊';
+  $('yh').className = 'h shake'; $('oh').className = 'h shake';
+  $('status').className = 'status'; $('status').textContent = `Round ${m.n}: pick one`;
+  const t0 = performance.now(), bar = $('timer'); cancelAnimationFrame(timerRaf);
+  const tick = () => { const f = Math.max(0, 1 - (performance.now() - t0) / m.ms); bar.style.width = f * 100 + '%'; if (f > 0) timerRaf = requestAnimationFrame(tick); };
+  tick();
+}
+function showRound(m) {
+  cancelAnimationFrame(timerRaf); $('timer').style.width = '0%'; setMoves(false);
+  $('yh').className = 'h' + (m.outcome === 'win' ? ' win' : ''); $('oh').className = 'h' + (m.outcome === 'lose' ? ' win' : '');
+  $('yh').textContent = EMO[m.you]; $('oh').textContent = EMO[m.opp];
+  const s = $('status');
+  s.textContent = m.outcome === 'tie' ? 'Tie. Go again.' : m.outcome === 'win' ? 'You win the round!' : 'They win the round';
+  s.className = 'status ' + (m.outcome === 'win' ? 'win' : m.outcome === 'lose' ? 'lose' : '');
+  pips($('yp'), m.score.you); pips($('op'), m.score.opp);
+  if (lastMatch && lastMatch.ranked && !lastMatch.ghost && m.outcome !== 'tie') {
+    if (m.outcome === 'win') { local.w++; local.cur++; local.best = Math.max(local.best, local.cur); } else { local.l++; local.cur = 0; }
+    saveLocal();
+  }
+}
+function endGame(m) {
+  const w = m.result === 'win';
+  $('rbig').textContent = w ? '🏆' : '😅';
+  $('rtitle').textContent = w ? 'You win!' : 'You lose';
+  $('rtext').textContent = m.forfeit ? 'Your opponent left, so the match goes to you.' : `Final score ${m.score.you} to ${m.score.opp}. ${w ? flag(me.country) + ' ' + name(me.country) + ' earned a win.' : 'Luck changes fast. Try again.'}`;
+  lastMatch.won = w; lastMatch.score = m.score;
+  setTimeout(() => { show('result'); loadStats(); }, m.forfeit ? 0 : 400);
+}
+document.querySelectorAll('.mv').forEach((b) => b.addEventListener('click', () => {
+  if (selected) return; selected = b.dataset.m; send({ t: 'move', m: selected });
+  setMoves(false); b.classList.add('sel'); $('status').textContent = 'Waiting for opponent…';
+  $('yh').textContent = EMO[selected]; $('yh').className = 'h';
+}));
+
+// ----- home -----
+function renderCountry() {
+  const c = me.country;
+  $('fixedC').hidden = !(c && !me.canPick);
+  $('pick').hidden = !me.canPick;
+  if (c) { $('fixedFlag').textContent = flag(c); $('fixedName').textContent = 'Playing for ' + name(c); if (me.canPick) $('pick').value = c; }
+  const m = $('mine');
+  if (local.w + local.l > 0) { m.hidden = false; m.textContent = `Your record: ${local.w} won, ${local.l} lost. Best streak ${local.best}.`; } else m.hidden = true;
+}
+function fillPicker() {
+  const sel = $('pick');
+  sel.innerHTML = '<option value="">Choose your country…</option>' + Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => `<option value="${c}">${flag(c)} ${n}</option>`).join('');
+  if (me.country) sel.value = me.country;
+  sel.onchange = () => { me.country = sel.value || null; if (me.country) localStorage.setItem('rpsc_c', me.country); send({ t: 'hello', country: me.country }); renderBoard(); };
+}
+function play() {
+  if (!me.country) { toast('Choose your country first'); $('pick').focus(); return; }
+  if (ws && ws.readyState === 1) send({ t: 'play' }); else { wantPlay = true; toast('Connecting…'); }
+}
+function renderBoard() {
+  if (!stats) return;
+  const b = stats[boardTab], el = $('board');
+  const row = (r, i) => `<tr class="${r.country === me.country ? 'me' : ''}"><td class="n">${i ? i : '·'}</td><td><span class="flag" style="font-size:20px">${flag(r.country)}</span> ${name(r.country)}</td><td class="r"><b>${i ? pct(r.rate) : pct(r.rate)}</b></td><td class="m">${r.decisive}</td></tr>`;
+  let h = '';
+  if (b.ranked.length) h += `<table>${b.ranked.map((r, i) => row(r, i + 1)).join('')}</table>`;
+  else h += `<div class="empty">No country is ranked yet. A country needs ${b.min} decisive rounds. Play to get yours on the board.</div>`;
+  if (b.provisional.length) h += `<div class="sub">Not ranked yet (needs ${b.min} decisive rounds)</div><table>${b.provisional.slice(0, 15).map((r) => row(r, 0)).join('')}</table>`;
+  el.innerHTML = h;
+  const rec = stats.records;
+  const card = (r, l, f) => `<div><span class="f">${r ? flag(r.country) : '–'}</span><b>${r ? f(r.value) : '-'}</b><small>${l}</small></div>`;
+  $('records').innerHTML = card(rec.streak, 'Longest win streak', (v) => v) + card(rec.matches, 'Most matches won', (v) => v) + card(rec.rounds, 'Most rounds played', (v) => v);
+}
+async function loadStats() {
+  try { stats = await (await fetch('/api/stats', { cache: 'no-store' })).json(); $('online').textContent = stats.online; renderBoard(); } catch {}
+}
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+  boardTab = t.dataset.b; document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t)); renderBoard();
+}));
+$('play').onclick = play; $('again').onclick = play;
+$('cancel').onclick = () => send({ t: 'cancel' });
+$('home2').onclick = () => { show('home'); loadStats(); };
+$('brand').onclick = () => { if (view === 'home') return; if (view === 'game' || view === 'queue') send({ t: 'leave' }); show('home'); loadStats(); };
+$('share').onclick = async () => {
+  let rk = '';
+  if (stats) { const i = stats.all.ranked.findIndex((r) => r.country === me.country); if (i >= 0) rk = ` ${name(me.country)} is #${i + 1} in the world.`; }
+  const text = `${flag(me.country)} I ${lastMatch && lastMatch.won ? 'won' : 'played'} rock paper scissors for ${name(me.country)} against ${lastMatch.opp.ghost ? 'a bot' : 'a stranger from ' + name(lastMatch.opp.country)}.${rk} Can your country do better?`;
+  const data = { title: 'Rock Paper Scissors Country', text, url: location.origin };
+  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(text + ' ' + data.url); toast('Copied. Paste it anywhere.'); } } catch {}
+};
+
+(async function init() {
+  try { COUNTRIES = await (await fetch('/countries.json')).json(); } catch {}
+  try { me = await (await fetch('/api/me', { cache: 'no-store' })).json(); } catch {}
+  if (!me.country && me.canPick) me.country = localStorage.getItem('rpsc_c') || null;
+  fillPicker(); renderCountry(); connect(); loadStats(); setInterval(() => { if (view === 'home') loadStats(); }, 15000);
+})();
+</script>
+</body>
+</html>
